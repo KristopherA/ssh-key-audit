@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# stub sshd: prints sshd -T style output from SKA_SSHD_T
+[ "${1:-}" = -T ] && cat "$SKA_SSHD_T"

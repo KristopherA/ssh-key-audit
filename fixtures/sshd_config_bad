@@ -1,0 +1,4 @@
+# main config
+Include sshd_conf.d/*.conf
+PermitRootLogin yes
+PasswordAuthentication no

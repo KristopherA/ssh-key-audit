@@ -1,0 +1,48 @@
+SSH KEY AUDIT - RUNBOOK
+=======================
+Script: ssh-key-audit.sh, version 0.1.0
+All examples use placeholder values, such as "alice".
+
+1. PURPOSE
+----------
+The script checks the ~/.ssh folder of one user and the SSH server
+configuration. It writes one plain-text report. It changes no file, permission
+or setting. It only prints fix commands.
+
+2. RUN THE SCRIPT
+-----------------
+1. Open a terminal in the script folder.
+2. Run: ./ssh-key-audit.sh --output ssh-key-audit.txt
+3. To check the folder of another user that you can read, add: --ssh-dir DIR
+4. To skip the server configuration, add: --skip-sshd
+The output file has mode 0600.
+
+3. EXIT CODES
+-------------
+0  The report was written. There is no HIGH finding.
+1  The report was written. There is at least one HIGH finding.
+2  An input or usage error.
+
+4. READ THE REPORT
+------------------
+The SUMMARY section gives the count of findings for each severity: HIGH,
+MEDIUM and LOW.
+Each finding shows the check, the path, the reason and a fix command.
+  K1  ~/.ssh folder permissions (HIGH)
+  K2  Private key permissions (HIGH)
+  K3  authorized_keys permissions (MEDIUM)
+  K4  Public key and config permissions (LOW)
+  K5  Weak or legacy key type: DSA (HIGH), RSA below 3072 bits (MEDIUM)
+  K6  Private key without a passphrase (MEDIUM)
+  K7  PasswordAuthentication is yes (HIGH)
+  K8  PermitRootLogin is not no or prohibit-password
+The SKIPPED section lists the checks that could not run, with the reason.
+
+5. APPLY FIXES
+--------------
+1. Read each finding.
+2. Get approval before you change a permission or a setting.
+3. Copy the fix command and run it.
+4. Run the script again and make sure that the finding is gone.
+For K7 and K8, test the new server configuration with sshd -t before you
+reload sshd. Keep a second session open while you reload sshd.

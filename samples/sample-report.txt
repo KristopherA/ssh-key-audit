@@ -1,0 +1,84 @@
+SSH KEY AUDIT REPORT
+====================
+Host:            host01.example.test
+OS:              Debian GNU/Linux 13 (trixie)
+User:            alice
+Run time local:  2026-12-17 14:46:13 +0000
+Run time UTC:    2026-12-17 14:46:13 UTC
+SSH folder:      fixtures/ssh_bad
+Server config:   fixtures/sshd_config_bad
+Config read by:  file fixtures/sshd_config_bad
+Min RSA bits:    3072
+Script version:  0.1.0
+
+SUMMARY
+-------
+HIGH: 5  MEDIUM: 4  LOW: 1
+
+FINDINGS
+--------
+[1] HIGH  K1
+    Path:   fixtures/ssh_bad
+    Reason: the folder is writable by group or others (mode 770)
+    Fix:
+    chmod 700 'fixtures/ssh_bad'
+[2] HIGH  K2
+    Path:   fixtures/ssh_bad/id_ed25519_plain
+    Reason: the private key is accessible by group or others (mode 644)
+    Fix:
+    chmod 600 'fixtures/ssh_bad/id_ed25519_plain'
+[3] MEDIUM  K3
+    Path:   fixtures/ssh_bad/authorized_keys
+    Reason: authorized_keys is writable by group or others (mode 666)
+    Fix:
+    chmod 600 'fixtures/ssh_bad/authorized_keys'
+[4] LOW  K4
+    Path:   fixtures/ssh_bad/id_rsa_small.pub
+    Reason: the file is writable by group or others (mode 664)
+    Fix:
+    chmod 644 'fixtures/ssh_bad/id_rsa_small.pub'
+[5] HIGH  K5
+    Path:   fixtures/ssh_bad/id_dsa.pub
+    Reason: DSA keys are weak and legacy
+    Fix:
+    ssh-keygen -t ed25519 -f 'fixtures/ssh_bad/id_ed25519'  # then replace the DSA key
+[6] MEDIUM  K5
+    Path:   fixtures/ssh_bad/id_rsa_small.pub
+    Reason: RSA key has 2048 bits, below the minimum of 3072
+    Fix:
+    ssh-keygen -t rsa -b 3072 -f 'fixtures/ssh_bad/id_rsa_small_new'  # then replace the small RSA key
+[7] MEDIUM  K6
+    Path:   fixtures/ssh_bad/id_ed25519_plain
+    Reason: the private key has no passphrase
+    Fix:
+    ssh-keygen -p -f 'fixtures/ssh_bad/id_ed25519_plain'
+[8] MEDIUM  K6
+    Path:   fixtures/ssh_bad/id_rsa_small
+    Reason: the private key has no passphrase
+    Fix:
+    ssh-keygen -p -f 'fixtures/ssh_bad/id_rsa_small'
+[9] HIGH  K7
+    Path:   fixtures/sshd_config_bad
+    Reason: PasswordAuthentication is yes
+    Fix:
+    set 'PasswordAuthentication no' in fixtures/sshd_config_bad, then reload sshd
+[10] HIGH  K8
+    Path:   fixtures/sshd_config_bad
+    Reason: PermitRootLogin is yes
+    Fix:
+    set 'PermitRootLogin no' in fixtures/sshd_config_bad, then reload sshd
+
+INFORMATION
+-----------
+permitrootlogin yes in a Match block of fixtures/sshd_conf.d/20-match.conf (information only)
+
+SKIPPED
+-------
+None.
+
+CAVEATS
+-------
+- The script changes nothing. Apply each fix only with approval.
+- The script never prints private key contents or passphrases.
+- Settings in Match blocks are shown as information only.
+- Without permission to run sshd -T, the script reads the config file. Defaults apply to unset keywords.

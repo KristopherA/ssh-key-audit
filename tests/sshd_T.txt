@@ -1,0 +1,2 @@
+passwordauthentication yes
+permitrootlogin yes
